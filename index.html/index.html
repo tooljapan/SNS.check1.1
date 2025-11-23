@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNS投稿最適化ツール</title>
+    <style>
+        :root {
+            --primary-color: #6C5CE7; /* 知的なパープル */
+            --secondary-color: #A29BFE;
+            --bg-color: #F8F9FD;
+            --text-color: #2D3436;
+            --card-bg: #ffffff;
+            
+            /* SNS Brand Colors */
+            --insta: #E1306C;
+            --x: #000000;
+            --tiktok: #000000;
+            --youtube: #FF0000;
+            --line: #06C755;
+            --note: #41C9B4;
+            --fb: #1877F2;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        header p {
+            color: #636e72;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            border-left: 5px solid var(--primary-color);
+            padding-left: 15px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #2d3436;
+        }
+
+        /* 入力フォームエリア */
+        .input-section {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2d3436;
+        }
+
+        /* SNS選択チェックボックス */
+        .sns-checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px;
+        }
+
+        .sns-option {
+            position: relative;
+        }
+
+        .sns-option input {
+            display: none;
+        }
+
+        .sns-option label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            background: #fff;
+            border: 2px solid #dfe6e9;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: normal;
+            margin: 0;
+            color: #636e72;
+        }
+
+        .sns-option input:checked + label {
+            border-color: var(--primary-color);
+            background-color: #f0f3ff;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        /* セレクトボックス */
+        .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dfe6e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: #fff;
+            cursor: pointer;
+        }
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn-area {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .analyze-btn {
+            background: linear-gradient(135deg, var(--primary-color), #4834d4);
+            color: white;
+            border: none;
+            padding: 15px 60px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 92, 231, 0.4);
+        }
+
+        /* 結果表示エリア */
+        #result-area {
+            display: none;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .target-summary {
+            background-color: #e1f0ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #0984e3;
+            font-weight: bold;
+        }
+
+        /* アドバイスカード */
+        .sns-card {
+            border: 1px solid #eee;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            background: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        .sns-card-header {
+            padding: 15px 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sns-card-body {
+            padding: 20px;
+        }
+
+        .time-schedule {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .time-badge {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            border: 1px solid #ffeeba;
+        }
+        .time-badge::before {
+            content: '⏰';
+            margin-right: 5px;
+        }
+
+        .advice-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .advice-list li {
+            margin-bottom: 12px;
+            padding-left: 25px;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        .advice-list li::before {
+            content: '💡';
+            position: absolute;
+            left: 0;
+            top: 2px;
+        }
+
+        /* SNS Colors */
+        .header-insta { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+        .header-x { background-color: var(--x); }
+        .header-tiktok { background: linear-gradient(90deg, #000000, #252525); }
+        .header-youtube { background-color: var(--youtube); }
+        .header-line { background-color: var(--line); }
+        .header-note { background-color: var(--note); }
+        .header-fb { background-color: var(--fb); }
+
+        @media (max-width: 600px) {
+            .sns-checkbox-group { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>SNS投稿最適化ツール</h1>
+        <p>ターゲットに合わせて、「いつ」「何を」投稿すべきかを分析します。</p>
+    </header>
+
+    <div class="card">
+        <div class="input-section">
+            <div class="form-group">
+                <label>① 運用中のSNSを選択してください（複数可）</label>
+                <div class="sns-checkbox-group">
+                    <div class="sns-option">
+                        <input type="checkbox" id="sns-insta" value="instagram">
+                        <label for="sns-insta">Instagram</label>
+                    </div>
+                    <div class="sns-option">
+                        <input type="checkbox" id="sns-x" value="x">
+                        <label for="sns-x">X (Twitter)</label>
+                    </div>
+                    <div class="sns-option">
+                        <input type="checkbox" id="sns-tiktok" value="tiktok">
+                        <label for="sns-tiktok">TikTok</label>
+                    </div>
+                    <div class="sns-option">
+                        <input type="checkbox" id="sns-youtube" value="youtube">
+                        <label for="sns-youtube">YouTube</label>
+                    </div>
+                    <div class="sns-option">
+                        <input type="checkbox" id="sns-line" value="line">
+                        <label for="sns-line">LINE公式</label>
+                    </div>
+                    <div class="sns-option">
+                        <input type="checkbox" id="sns-note" value="note">
+                        <label for="sns-note">note</label>
+                    </div>
+                    <div class="sns-option">
+                        <input type="checkbox" id="sns-fb" value="facebook">
+                        <label for="sns-fb">Facebook</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>② 集めたいフォロワーの属性（ライフスタイル）</label>
+                <select id="target-type" class="form-select">
+                    <option value="worker">社会人・ビジネスパーソン（平日勤務）</option>
+                    <option value="student">学生（中高生・大学生）</option>
+                    <option value="housewife">主婦・ママ層（子育て・家事）</option>
+                    <option value="night_owl">夜型・深夜アクティブ層</option>
+                    <option value="holiday">休日アクティブ層（趣味・レジャー）</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>③ ターゲットの主な年代</label>
+                <select id="target-age" class="form-select">
+                    <option value="10-20">10代〜20代前半</option>
+                    <option value="20-30">20代後半〜30代</option>
+                    <option value="40-50">40代〜50代</option>
+                    <option value="60+">60代以上</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="btn-area">
+            <button class="analyze-btn" onclick="analyzePostingStrategy()">アドバイスを作成する</button>
+        </div>
+    </div>
+
+    <div id="result-area">
+        <!-- ここに結果が生成されます -->
+    </div>
+</div>
+
+<script>
+    // SNSごとの基本データ
+    const snsData = {
+        instagram: {
+            name: 'Instagram',
+            class: 'header-insta',
+            tips: [
+                '1枚目の画像に「結論」や「インパクト」を持ってくることが最重要。',
+                'ストーリーズは24時間で消えるため、日常の裏側やリアルな声を投稿して親近感をUP。',
+                '発見タブに載るために「保存数」を意識した有益な情報を盛り込む。'
+            ]
+        },
+        x: {
+            name: 'X (Twitter)',
+            class: 'header-x',
+            tips: [
+                '140字ギリギリまで使って網羅性を出すか、逆に一言でインパクトを狙うかメリハリを。',
+                '投稿直後の「初動（いいね・RT）」が拡散のカギ。リプライ交流を積極的に。',
+                'トレンドワードを投稿文に自然に盛り込むとインプレッションが増えやすい。'
+            ]
+        },
+        tiktok: {
+            name: 'TikTok',
+            class: 'header-tiktok',
+            tips: [
+                '開始「1秒」で視聴者の興味を掴まないとスクロールされます。結論や問いかけからスタート。',
+                '流行りの音源を使用することで、おすすめに表示される確率が上がります。',
+                'コメント欄でのツッコミ待ちなど、視聴者が参加したくなる余白を作る。'
+            ]
+        },
+        youtube: {
+            name: 'YouTube',
+            class: 'header-youtube',
+            tips: [
+                'サムネイルとタイトルが9割。動画の中身よりも先にクリックされる工夫を。',
+                'ショート動画(Shorts)は新規層の獲得、長尺動画はファン化と役割を分ける。',
+                '概要欄の最初の3行に重要なリンクや説明を入れる（「もっと見る」を押さなくても見える位置）。'
+            ]
+        },
+        line: {
+            name: 'LINE公式アカウント',
+            class: 'header-line',
+            tips: [
+                '配信頻度は週1〜2回が目安。多すぎるとブロックの原因になります。',
+                'リッチメニューを整備して、Webサイトや予約ページへの導線を確保する。',
+                'クーポンや限定情報の配信など、登録し続けるメリットを明確にする。'
+            ]
+        },
+        note: {
+            name: 'note',
+            class: 'header-note',
+            tips: [
+                'タイトルは具体的かつ、ベネフィット（読むメリット）が伝わるものに。',
+                '冒頭のリード文で「誰のどんな悩みを解決する記事か」を明示する。',
+                'SNS（特にX）で記事をシェアし、感想を引用RTするなどして拡散を狙う。'
+            ]
+        },
+        facebook: {
+            name: 'Facebook',
+            class: 'header-fb',
+            tips: [
+                '実名制で信頼性が高い。ビジネス系の長文投稿や、イベント告知と相性が良い。',
+                'グループ機能（コミュニティ）を活用して、濃いファンと交流する。',
+                '写真は「タグ付け」を活用して、関係者を巻き込むとリーチが伸びる。'
+            ]
+        }
+    };
+
+    // ターゲット別の時間帯ロジック
+    const scheduleData = {
+        worker: {
+            label: '社会人（平日勤務）',
+            desc: '通勤時間と昼休み、帰宅後のリラックスタイムが狙い目です。',
+            times: ['朝 7:00 - 8:30 (通勤)', '昼 12:00 - 13:00 (ランチ)', '夜 20:00 - 22:00 (自宅)']
+        },
+        student: {
+            label: '学生',
+            desc: '通学時間と放課後、そして深夜帯のアクティブ率が高い傾向です。',
+            times: ['朝 7:30 - 8:30 (通学)', '夕 16:00 - 19:00 (放課後)', '夜 21:00 - 24:00 (自由時間)']
+        },
+        housewife: {
+            label: '主婦・ママ層',
+            desc: '家事がひと段落したタイミングや、子供が寝た後の時間がゴールデンタイムです。',
+            times: ['昼 10:00 - 14:00 (家事の合間)', '夕 16:00 (買い物前)', '夜 21:30 - 23:00 (自分時間)']
+        },
+        night_owl: {
+            label: '夜型・深夜層',
+            desc: '深夜の静かな時間帯に、エモい投稿や深い読み物が刺さります。',
+            times: ['深夜 23:00 - 2:00', '早朝 5:00 - 6:00 (朝活勢)']
+        },
+        holiday: {
+            label: '休日アクティブ層',
+            desc: '土日祝日の午前中や、日曜の夜（憂鬱になる時間帯）がチャンスです。',
+            times: ['土日 9:00 - 11:00', '日曜 19:00 - 22:00 (サザエさん症候群)']
+        }
+    };
+
+    function analyzePostingStrategy() {
+        const targetType = document.getElementById('target-type').value;
+        const targetAge = document.getElementById('target-age').value;
+        const checkedSNS = document.querySelectorAll('.sns-checkbox-group input:checked');
+        const resultArea = document.getElementById('result-area');
+
+        if (checkedSNS.length === 0) {
+            alert('少なくとも1つのSNSを選択してください。');
+            return;
+        }
+
+        // ターゲット情報の取得
+        const schedule = scheduleData[targetType];
+        
+        // HTML生成
+        let html = `
+            <div class="target-summary">
+                ターゲット：${schedule.label} (${targetAge})<br>
+                <small>${schedule.desc}</small>
+            </div>
+        `;
+
+        checkedSNS.forEach(input => {
+            const key = input.value;
+            const data = snsData[key];
+            
+            // 時間帯バッジ生成
+            let timesHtml = '';
+            schedule.times.forEach(t => {
+                timesHtml += `<div class="time-badge">${t}</div>`;
+            });
+
+            // アドバイスリスト生成
+            let tipsHtml = '';
+            data.tips.forEach(tip => {
+                tipsHtml += `<li>${tip}</li>`;
+            });
+
+            // 特定のSNS×ターゲットへの追加アドバイス（簡易ロジック）
+            let extraTip = '';
+            if (key === 'instagram' && targetType === 'housewife') {
+                extraTip = '<li>主婦層には「文字入り画像（雑誌風）」の保存率が高い傾向があります。</li>';
+            } else if (key === 'tiktok' && targetType === 'student') {
+                extraTip = '<li>学校生活あるあるや、流行りの楽曲ダンスなど共感性を重視しましょう。</li>';
+            } else if (key === 'x' && targetType === 'worker') {
+                extraTip = '<li>仕事の有益ノウハウや、業界の裏話などはビジネス層に刺さります。</li>';
+            } else if (key === 'line' && targetType === 'night_owl') {
+                extraTip = '<li>⚠️ LINEは通知が行くため、深夜配信はブロックされるリスク大。予約配信で朝に届けましょう。</li>';
+            }
+
+            html += `
+                <div class="sns-card">
+                    <div class="sns-card-header ${data.class}">
+                        <span>${data.name}</span>
+                    </div>
+                    <div class="sns-card-body">
+                        <div style="margin-bottom:10px; font-weight:bold; color:#555;">推奨投稿時間（ゴールデンタイム）</div>
+                        <div class="time-schedule">
+                            ${timesHtml}
+                        </div>
+                        <div style="margin-bottom:10px; font-weight:bold; color:#555;">投稿のコツ・運用アドバイス</div>
+                        <ul class="advice-list">
+                            ${tipsHtml}
+                            ${extraTip}
+                        </ul>
+                    </div>
+                </div>
+            `;
+        });
+
+        resultArea.innerHTML = html;
+        resultArea.style.display = 'block';
+        resultArea.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
